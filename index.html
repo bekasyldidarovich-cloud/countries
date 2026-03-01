@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frontend Mentor | Rest Countries API</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: hsl(0, 0%, 98%);
+            --elements-color: hsl(0, 0%, 100%);
+            --text-color: hsl(200, 15%, 8%);
+            --input-color: hsl(0, 0%, 52%);
+            --shadow: 0 2px 9px rgba(0, 0, 0, 0.06);
+        }
+
+        body.dark-mode {
+            --bg-color: hsl(207, 26%, 17%);
+            --elements-color: hsl(209, 23%, 22%);
+            --text-color: hsl(0, 0%, 100%);
+            --shadow: 0 2px 9px rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: all 0.3s ease;
+        }
+
+        header {
+            background-color: var(--elements-color);
+            box-shadow: var(--shadow);
+            padding: 25px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .theme-btn {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+        }
+
+        .controls {
+            padding: 40px 5%;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .search-box {
+            background-color: var(--elements-color);
+            box-shadow: var(--shadow);
+            border-radius: 5px;
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .search-box input {
+            border: none;
+            background: none;
+            padding: 18px;
+            width: 100%;
+            color: var(--text-color);
+            font-family: inherit;
+            outline: none;
+        }
+
+        .search-box input::placeholder {
+            color: var(--input-color);
+        }
+
+        #region-filter {
+            background-color: var(--elements-color);
+            color: var(--text-color);
+            border: none;
+            box-shadow: var(--shadow);
+            padding: 18px 25px;
+            border-radius: 5px;
+            width: 200px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .countries-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 60px;
+            padding: 0 5% 50px;
+        }
+
+        .card {
+            background-color: var(--elements-color);
+            border-radius: 5px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: scale(1.03);
+        }
+
+        .card img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+        }
+
+        .card-body {
+            padding: 25px 25px 40px;
+        }
+
+        .card-body h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            font-weight: 800;
+        }
+
+        .card-body p {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .card-body strong {
+            font-weight: 600;
+        }
+
+        @media (max-width: 600px) {
+            .controls { flex-direction: column; }
+            .search-box { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h2>Where in the world?</h2>
+        <button class="theme-btn" id="theme-toggle">
+            <span id="theme-icon">🌙</span> Dark Mode
+        </button>
+    </header>
+
+    <main>
+        <section class="controls">
+            <div class="search-box">
+                <span>🔍</span>
+                <input type="text" id="search" placeholder="Search for a country...">
+            </div>
+
+            <select id="region-filter">
+                <option value="">Filter by Region</option>
+                <option value="Africa">Africa</option>
+                <option value="Americas">Americas</option>
+                <option value="Asia">Asia</option>
+                <option value="Europe">Europe</option>
+                <option value="Oceania">Oceania</option>
+            </select>
+        </section>
+
+        <div class="countries-grid" id="container">
+            </div>
+    </main>
+
+    <script>
+        const container = document.getElementById('container');
+        const searchInput = document.getElementById('search');
+        const regionFilter = document.getElementById('region-filter');
+        const themeBtn = document.getElementById('theme-toggle');
+
+        let countriesData = [];
+
+        async function loadData() {
+            try {
+                const response = await fetch('./data.json');
+                countriesData = await response.json();
+                renderCountries(countriesData);
+            } catch (error) {
+                console.error("Ошибка загрузки data.json:", error);
+                container.innerHTML = "<p>Please run this through a local server (Live Server in VS Code) to load data.json</p>";
+            }
+        }
+
+        function renderCountries(data) {
+            container.innerHTML = '';
+            data.forEach(country => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <img src="${country.flags.svg}" alt="${country.name}">
+                    <div class="card-body">
+                        <h2>${country.name}</h2>
+                        <p><strong>Population:</strong> ${country.population.toLocaleString()}</p>
+                        <p><strong>Region:</strong> ${country.region}</p>
+                        <p><strong>Capital:</strong> ${country.capital || 'N/A'}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function updateResults() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const selectedRegion = regionFilter.value;
+
+            const filtered = countriesData.filter(country => {
+                const nameMatches = country.name.toLowerCase().includes(searchTerm);
+                const regionMatches = selectedRegion === "" || country.region === selectedRegion;
+                return nameMatches && regionMatches;
+            });
+
+            renderCountries(filtered);
+        }
+
+        themeBtn.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            document.getElementById('theme-icon').innerText = isDark ? '☀️' : '🌙';
+        });
+
+        searchInput.addEventListener('input', updateResults);
+        regionFilter.addEventListener('change', updateResults);
+
+        loadData();
+    </script>
+</body>
+</html>
